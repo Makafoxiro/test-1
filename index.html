@@ -60,6 +60,17 @@
     align-items: center;
     justify-content: center;
   }
+  .roulette-layout {
+    display: grid;
+    grid-template-columns: 420px 430px;
+    gap: 54px;
+    align-items: center;
+  }
+  .left-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
   .stick {
     position: absolute;
     top: -115px;
@@ -113,7 +124,7 @@
     border: 3px solid #0a0a0a;
   }
   .controls {
-    margin-top: 40px;
+    margin-top: 24px;
     text-align: center;
   }
   .bet-row {
@@ -198,6 +209,69 @@
     animation: floatUp 1.2s ease-out forwards;
     z-index: 101;
   }
+  .number-panel {
+    width: 430px;
+    min-height: 420px;
+    padding: 20px;
+    border: 1px solid #242424;
+    border-radius: 18px;
+    background: #101010;
+    box-shadow: 0 18px 45px rgba(0,0,0,.45);
+  }
+  .number-panel h2 {
+    margin-bottom: 12px;
+    text-align: center;
+    font-size: 18px;
+  }
+  .number-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+  }
+  .number-btn {
+    height: 48px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .number-btn.red { background: #8b0000; }
+  .number-btn.black { background: #171717; }
+  .number-btn.green {
+    grid-column: span 6;
+    background: #006400;
+  }
+  .number-btn.selected {
+    box-shadow: 0 0 0 3px #fff, 0 0 18px currentColor;
+    transform: translateY(-2px);
+  }
+  .number-panel-note {
+    margin-top: 12px;
+    color: #aaa;
+    text-align: center;
+    font-size: 12px;
+  }
+  @media (max-width: 980px) {
+    body {
+      height: auto;
+      min-height: 100vh;
+      overflow: auto;
+      padding: 90px 16px 40px;
+    }
+    .roulette-layout {
+      grid-template-columns: 420px;
+      gap: 20px;
+    }
+  }
+  @media (max-width: 470px) {
+    .roulette-layout {
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+    }
+    .left-column { width: 100%; }
+    .number-panel { width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -206,21 +280,31 @@
     <div id="balance">Баланс: 100</div>
   </div>
 
-  <div class="game">
-    <div class="stick"></div>
-    <div class="pointer"></div>
-    <div class="wheel" id="wheel"></div>
-  </div>
+  <div class="roulette-layout">
+    <div class="left-column">
+      <div class="game">
+        <div class="stick"></div>
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel"></div>
+      </div>
 
-  <div class="controls">
-    <div class="bet-row">
-      <input type="number" id="betAmount" value="10" min="1" max="10000">
-      <button class="bet-btn red" data-color="red">Красная</button>
-      <button class="bet-btn black" data-color="black">Черная</button>
-      <button class="bet-btn green" data-color="green">Зеленая</button>
+      <div class="controls">
+        <div class="bet-row">
+          <input type="number" id="betAmount" value="10" min="1" max="10000">
+          <button class="bet-btn red" data-color="red">Красная</button>
+          <button class="bet-btn black" data-color="black">Черная</button>
+          <button class="bet-btn green" data-color="green">Зеленая</button>
+        </div>
+        <button id="spin">КРУТИТЬ</button>
+        <div id="message"></div>
+      </div>
     </div>
-    <button id="spin">КРУТИТЬ</button>
-    <div id="message"></div>
+
+    <aside class="number-panel">
+      <h2>Ставка на число</h2>
+      <div class="number-grid" id="numberGrid"></div>
+      <div class="number-panel-note">Выигрыш на число: x36</div>
+    </aside>
   </div>
 
   <div class="fx-container" id="fxContainer"></div>
@@ -233,23 +317,27 @@
   const betAmountInput = document.getElementById('betAmount');
   const betBtns = document.querySelectorAll('.bet-btn');
   const fxContainer = document.getElementById('fxContainer');
+  const numberGrid = document.getElementById('numberGrid');
 
   let balance = 100;
   let selectedColor = null;
+  let selectedNumber = null;
   let isSpinning = false;
 
-  const CHANCES = { red: 49, black: 49, green: 2 };
   const MULTIPLIER = { red: 2, black: 2, green: 50 };
+  const RED_NUMBERS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+
+  function numberColor(number) {
+    if (number === 0) return 'green';
+    return RED_NUMBERS.has(number) ? 'red' : 'black';
+  }
 
   function updateBalance() {
     balanceEl.textContent = `Баланс: ${balance}`;
   }
 
-  function pickWinColor() {
-    const r = Math.random() * 100;
-    if (r < CHANCES.red) return 'red';
-    if (r < CHANCES.red + CHANCES.black) return 'black';
-    return 'green';
+  function pickWinNumber() {
+    return Math.floor(Math.random() * 37);
   }
 
   function colorNameRu(c) {
@@ -262,9 +350,39 @@
 
   betBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      if (isSpinning) return;
       betBtns.forEach(b => b.classList.remove('selected'));
+      numberGrid.querySelectorAll('.number-btn').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       selectedColor = btn.dataset.color;
+      selectedNumber = null;
+    });
+  });
+
+  const zeroButton = document.createElement('button');
+  zeroButton.type = 'button';
+  zeroButton.className = 'number-btn green';
+  zeroButton.textContent = '0';
+  zeroButton.dataset.number = '0';
+  numberGrid.appendChild(zeroButton);
+
+  for (let number = 1; number <= 36; number++) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `number-btn ${numberColor(number)}`;
+    button.textContent = number;
+    button.dataset.number = number;
+    numberGrid.appendChild(button);
+  }
+
+  numberGrid.querySelectorAll('.number-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      if (isSpinning) return;
+      numberGrid.querySelectorAll('.number-btn').forEach(b => b.classList.remove('selected'));
+      betBtns.forEach(b => b.classList.remove('selected'));
+      button.classList.add('selected');
+      selectedNumber = parseInt(button.dataset.number, 10);
+      selectedColor = null;
     });
   });
 
@@ -289,8 +407,8 @@
   spinBtn.addEventListener('click', () => {
     if (isSpinning) return;
     const bet = parseInt(betAmountInput.value, 10);
-    if (!selectedColor) {
-      messageEl.textContent = 'Выберите цвет';
+    if (!selectedColor && selectedNumber === null) {
+      messageEl.textContent = 'Выберите цвет или число';
       messageEl.style.color = '#ff4444';
       return;
     }
@@ -312,7 +430,8 @@
     messageEl.textContent = 'Ячейки летят...';
     messageEl.style.color = '#fff';
 
-    const winColor = pickWinColor();
+    const winNumber = pickWinNumber();
+    const winColor = numberColor(winNumber);
 
     let sectorAngle;
     if (winColor === 'red') {
@@ -333,15 +452,25 @@
       isSpinning = false;
       spinBtn.disabled = false;
 
-      if (winColor === selectedColor) {
+      const numberWon = selectedNumber !== null && winNumber === selectedNumber;
+      const colorWon = selectedColor !== null && winColor === selectedColor;
+
+      if (numberWon) {
+        const win = bet * 36;
+        balance += win;
+        updateBalance();
+        messageEl.textContent = `Выпало число ${winNumber} (${colorNameRu(winColor)})! Выигрыш x36 = ${win} монет`;
+        messageEl.style.color = colorCss(winColor);
+        spawnCoins(win);
+      } else if (colorWon) {
         const win = bet * MULTIPLIER[winColor];
         balance += win;
         updateBalance();
-        messageEl.textContent = `Выпало: ${colorNameRu(winColor)}! Выигрыш x${MULTIPLIER[winColor]} = ${win} монет`;
+        messageEl.textContent = `Выпало число ${winNumber} (${colorNameRu(winColor)})! Выигрыш x${MULTIPLIER[winColor]} = ${win} монет`;
         messageEl.style.color = colorCss(winColor);
         spawnCoins(win);
       } else {
-        messageEl.textContent = `Выпало: ${colorNameRu(winColor)}. Ставка ${bet} потеряна`;
+        messageEl.textContent = `Выпало число ${winNumber} (${colorNameRu(winColor)}). Ставка ${bet} потеряна`;
         messageEl.style.color = '#ff4444';
       }
     }, 5250);
