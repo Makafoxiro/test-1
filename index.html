@@ -1,11 +1,353 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>казино будущее</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 Case Roulette</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    outline: none;
+  }
+  body {
+    background: #0a0a0a;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .header {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 50;
+  }
+  .coin-icon {
+    font-size: 26px;
+    filter: drop-shadow(0 0 6px #ffd700);
+  }
+  #balance {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px rgba(255,215,0,0.4);
+  }
+  .fx-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .game {
+    position: relative;
+    width: 420px;
+    height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stick {
+    position: absolute;
+    top: -115px;
+    left: 50%;
+    width: 5px;
+    height: 115px;
+    background: linear-gradient(to bottom, #fff, #555);
+    transform: translateX(-50%);
+    z-index: 20;
+    box-shadow: 0 0 10px rgba(255,255,255,0.6);
+  }
+  .pointer {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-bottom: 34px solid #fff;
+    z-index: 25;
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.8));
+  }
+  .wheel {
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: conic-gradient(
+      #d00 0deg 176.4deg,
+      #111 176.4deg 352.8deg,
+      #0a0 352.8deg 360deg
+    );
+    border: 8px solid #1a1a1a;
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.9), 0 0 50px rgba(0,0,0,0.7);
+    transform: rotate(0deg);
+    position: relative;
+    z-index: 10;
+  }
+  .wheel::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 26px;
+    height: 26px;
+    background: #fff;
+    border-radius: 50%;
+    z-index: 30;
+    border: 3px solid #0a0a0a;
+  }
+  .controls {
+    margin-top: 40px;
+    text-align: center;
+  }
+  .bet-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  input#betAmount {
+    width: 90px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .bet-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.1s, box-shadow 0.2s;
+  }
+  .bet-btn:active {
+    transform: scale(0.95);
+  }
+  .bet-btn.red {
+    background: #8b0000;
+  }
+  .bet-btn.black {
+    background: #111;
+    color: #eee;
+    border: 1px solid #444;
+  }
+  .bet-btn.green {
+    background: #006400;
+  }
+  .bet-btn.selected {
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.4), 0 0 20px currentColor;
+  }
+  #spin {
+    padding: 14px 36px;
+    font-size: 18px;
+    font-weight: 800;
+    border: none;
+    border-radius: 10px;
+    background: #fff;
+    color: #0a0a0a;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  #spin:active {
+    transform: scale(0.97);
+  }
+  #spin:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  #message {
+    margin-top: 18px;
+    font-size: 18px;
+    font-weight: 700;
+    min-height: 24px;
+  }
+  @keyframes floatUp {
+    to {
+      transform: translate3d(0, -140px, 0) scale(0.6);
+      opacity: 0;
+    }
+  }
+  .coin-fx {
+    position: absolute;
+    font-size: 22px;
+    pointer-events: none;
+    animation: floatUp 1.2s ease-out forwards;
+    z-index: 101;
+  }
+</style>
 </head>
 <body>
+  <div class="header">
+    <span class="coin-icon">🪙</span>
+    <div id="balance">Баланс: 100</div>
+  </div>
 
+  <div class="game">
+    <div class="stick"></div>
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel"></div>
+  </div>
+
+  <div class="controls">
+    <div class="bet-row">
+      <input type="number" id="betAmount" value="10" min="1" max="10000">
+      <button class="bet-btn red" data-color="red">Красная</button>
+      <button class="bet-btn black" data-color="black">Черная</button>
+      <button class="bet-btn green" data-color="green">Зеленая</button>
+    </div>
+    <button id="spin">КРУТИТЬ</button>
+    <div id="message"></div>
+  </div>
+
+  <div class="fx-container" id="fxContainer"></div>
+
+<script>
+  const balanceEl = document.getElementById('balance');
+  const messageEl = document.getElementById('message');
+  const wheel = document.getElementById('wheel');
+  const spinBtn = document.getElementById('spin');
+  const betAmountInput = document.getElementById('betAmount');
+  const betBtns = document.querySelectorAll('.bet-btn');
+  const fxContainer = document.getElementById('fxContainer');
+
+  let balance = 100;
+  let selectedColor = null;
+  let isSpinning = false;
+
+  const CHANCES = { red: 49, black: 49, green: 2 };
+  const MULTIPLIER = { red: 2, black: 2, green: 50 };
+
+  function updateBalance() {
+    balanceEl.textContent = `Баланс: ${balance}`;
+  }
+
+  function pickWinColor() {
+    const r = Math.random() * 100;
+    if (r < CHANCES.red) return 'red';
+    if (r < CHANCES.red + CHANCES.black) return 'black';
+    return 'green';
+  }
+
+  function colorNameRu(c) {
+    return { red: 'Красная', black: 'Черная', green: 'Зеленая' }[c];
+  }
+
+  function colorCss(c) {
+    return { red: '#ff4444', black: '#ffffff', green: '#00ff00' }[c];
+  }
+
+  betBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      betBtns.forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedColor = btn.dataset.color;
+    });
+  });
+
+  function spawnCoins(amount) {
+    const count = Math.min(12, Math.max(3, Math.ceil(amount / 4)));
+    for (let i = 0; i < count; i++) {
+      const coin = document.createElement('div');
+      coin.textContent = '🪙';
+      coin.className = 'coin-fx';
+      const startX = (Math.random() - 0.5) * 60;
+      const startY = (Math.random() - 0.5) * 60;
+      coin.style.left = '50%';
+      coin.style.top = '50%';
+      coin.style.transform = `translate3d(${startX}px, ${startY}px, 0)`;
+      coin.style.animationDelay = (i * 0.06) + 's';
+      coin.style.fontSize = (18 + Math.random() * 10) + 'px';
+      fxContainer.appendChild(coin);
+      setTimeout(() => coin.remove(), 1300);
+    }
+  }
+
+  spinBtn.addEventListener('click', () => {
+    if (isSpinning) return;
+    const bet = parseInt(betAmountInput.value, 10);
+    if (!selectedColor) {
+      messageEl.textContent = 'Выберите цвет';
+      messageEl.style.color = '#ff4444';
+      return;
+    }
+    if (!bet || bet < 1) {
+      messageEl.textContent = 'Введите ставку';
+      messageEl.style.color = '#ff4444';
+      return;
+    }
+    if (bet > balance) {
+      messageEl.textContent = 'Недостаточно монет';
+      messageEl.style.color = '#ff4444';
+      return;
+    }
+
+    balance -= bet;
+    updateBalance();
+    isSpinning = true;
+    spinBtn.disabled = true;
+    messageEl.textContent = 'Ячейки летят...';
+    messageEl.style.color = '#fff';
+
+    const winColor = pickWinColor();
+
+    let sectorAngle;
+    if (winColor === 'red') {
+      sectorAngle = Math.random() * 176.4;
+    } else if (winColor === 'black') {
+      sectorAngle = 176.4 + Math.random() * 176.4;
+    } else {
+      sectorAngle = 352.8 + Math.random() * 7.2;
+    }
+
+    const extraSpins = 6 + Math.floor(Math.random() * 4);
+    const finalRotation = extraSpins * 360 + (360 - sectorAngle);
+
+    wheel.style.transition = 'transform 5.2s cubic-bezier(0.04, 0, 0.22, 1)';
+    wheel.style.transform = `rotate(${finalRotation}deg)`;
+
+    setTimeout(() => {
+      isSpinning = false;
+      spinBtn.disabled = false;
+
+      if (winColor === selectedColor) {
+        const win = bet * MULTIPLIER[winColor];
+        balance += win;
+        updateBalance();
+        messageEl.textContent = `Выпало: ${colorNameRu(winColor)}! Выигрыш x${MULTIPLIER[winColor]} = ${win} монет`;
+        messageEl.style.color = colorCss(winColor);
+        spawnCoins(win);
+      } else {
+        messageEl.textContent = `Выпало: ${colorNameRu(winColor)}. Ставка ${bet} потеряна`;
+        messageEl.style.color = '#ff4444';
+      }
+    }, 5250);
+  });
+
+  updateBalance();
+</script>
 </body>
 </html>
