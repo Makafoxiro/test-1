@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 Case Roulette</title>
+<link rel="stylesheet" href="style.css">
+
+
+</head>
+<body>
+  <div class="header">
+    <span class="coin-icon">🪙</span>
+    <span id="balance">Баланс: 100</span>
+  </div>
+
+  <main class="game">
+    <div class="strip-container">
+      <div class="strip-pointer"></div>
+      <div class="strip-track" id="stripTrack"></div>
+    </div>
+
+    <div class="controls">
+      <div class="bet-group">
+        <label for="betAmount">Ставка</label>
+        <input type="number" id="betAmount" value="10" min="1" max="10000">
+      </div>
+
+      <div class="color-picker">
+        <button class="color-btn selected" data-color="red" data-mult="2">Красный ×2</button>
+        <button class="color-btn" data-color="black" data-mult="2">Черный ×2</button>
+        <button class="color-btn" data-color="green" data-mult="14">Зеленый ×14</button>
+      </div>
+
+      <button id="spinBtn">Запустить</button>
+      <div id="result" class="result"></div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
