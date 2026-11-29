@@ -4,39 +4,155 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CS2 Case Roulette</title>
-<link rel="stylesheet" href="style.css">
-
-
 </head>
 <body>
   <div class="header">
     <span class="coin-icon">🪙</span>
-    <span id="balance">Баланс: 100</span>
+    <div id="balance">Баланс: 100</div>
   </div>
 
-  <main class="game">
-    <div class="strip-container">
-      <div class="strip-pointer"></div>
-      <div class="strip-track" id="stripTrack"></div>
+  <div class="game">
+    <div class="stick"></div>
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel"></div>
+  </div>
+
+  <div class="controls">
+    <div class="bet-row">
+      <input type="number" id="betAmount" value="10" min="1" max="10000">
+      <button class="bet-btn red" data-color="red">Красная</button>
+      <button class="bet-btn black" data-color="black">Черная</button>
+      <button class="bet-btn green" data-color="green">Зеленая</button>
     </div>
+    <button id="spin">КРУТИТЬ</button>
+    <div id="message"></div>
+  </div>
 
-    <div class="controls">
-      <div class="bet-group">
-        <label for="betAmount">Ставка</label>
-        <input type="number" id="betAmount" value="10" min="1" max="10000">
-      </div>
+  <div class="fx-container" id="fxContainer"></div>
 
-      <div class="color-picker">
-        <button class="color-btn selected" data-color="red" data-mult="2">Красный ×2</button>
-        <button class="color-btn" data-color="black" data-mult="2">Черный ×2</button>
-        <button class="color-btn" data-color="green" data-mult="14">Зеленый ×14</button>
-      </div>
+<script>
+  const balanceEl = document.getElementById('balance');
+  const messageEl = document.getElementById('message');
+  const wheel = document.getElementById('wheel');
+  const spinBtn = document.getElementById('spin');
+  const betAmountInput = document.getElementById('betAmount');
+  const betBtns = document.querySelectorAll('.bet-btn');
+  const fxContainer = document.getElementById('fxContainer');
 
-      <button id="spinBtn">Запустить</button>
-      <div id="result" class="result"></div>
-    </div>
-  </main>
+  let balance = 100;
+  let selectedColor = null;
+  let isSpinning = false;
 
-  <script src="script.js"></script>
+  const CHANCES = { red: 49, black: 49, green: 2 };
+  const MULTIPLIER = { red: 2, black: 2, green: 50 };
+
+  function updateBalance() {
+    balanceEl.textContent = `Баланс: ${balance}`;
+  }
+
+  function pickWinColor() {
+    const r = Math.random() * 100;
+    if (r < CHANCES.red) return 'red';
+    if (r < CHANCES.red + CHANCES.black) return 'black';
+    return 'green';
+  }
+
+  function colorNameRu(c) {
+    return { red: 'Красная', black: 'Черная', green: 'Зеленая' }[c];
+  }
+
+  function colorCss(c) {
+    return { red: '#ff4444', black: '#ffffff', green: '#00ff00' }[c];
+  }
+
+  betBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      betBtns.forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedColor = btn.dataset.color;
+    });
+  });
+
+  function spawnCoins(amount) {
+    const count = Math.min(12, Math.max(3, Math.ceil(amount / 4)));
+    for (let i = 0; i < count; i++) {
+      const coin = document.createElement('div');
+      coin.textContent = '🪙';
+      coin.className = 'coin-fx';
+      const startX = (Math.random() - 0.5) * 60;
+      const startY = (Math.random() - 0.5) * 60;
+      coin.style.left = '50%';
+      coin.style.top = '50%';
+      coin.style.transform = `translate3d(${startX}px, ${startY}px, 0)`;
+      coin.style.animationDelay = (i * 0.06) + 's';
+      coin.style.fontSize = (18 + Math.random() * 10) + 'px';
+      fxContainer.appendChild(coin);
+      setTimeout(() => coin.remove(), 1300);
+    }
+  }
+
+  spinBtn.addEventListener('click', () => {
+    if (isSpinning) return;
+    const bet = parseInt(betAmountInput.value, 10);
+    if (!selectedColor) {
+      messageEl.textContent = 'Выберите цвет';
+      messageEl.style.color = '#ff4444';
+      return;
+    }
+    if (!bet || bet < 1) {
+      messageEl.textContent = 'Введите ставку';
+      messageEl.style.color = '#ff4444';
+      return;
+    }
+    if (bet > balance) {
+      messageEl.textContent = 'Недостаточно монет';
+      messageEl.style.color = '#ff4444';
+      return;
+    }
+
+    balance -= bet;
+    updateBalance();
+    isSpinning = true;
+    spinBtn.disabled = true;
+    messageEl.textContent = 'Ячейки летят...';
+    messageEl.style.color = '#fff';
+
+    const winColor = pickWinColor();
+
+    let sectorAngle;
+    if (winColor === 'red') {
+      sectorAngle = Math.random() * 176.4;
+    } else if (winColor === 'black') {
+      sectorAngle = 176.4 + Math.random() * 176.4;
+    } else {
+      sectorAngle = 352.8 + Math.random() * 7.2;
+    }
+
+    const extraSpins = 6 + Math.floor(Math.random() * 4);
+    const finalRotation = extraSpins * 360 + (360 - sectorAngle);
+
+    wheel.style.transition = 'transform 5.2s cubic-bezier(0.04, 0, 0.22, 1)';
+    wheel.style.transform = `rotate(${finalRotation}deg)`;
+
+    setTimeout(() => {
+      isSpinning = false;
+      spinBtn.disabled = false;
+
+      if (winColor === selectedColor) {
+        const win = bet * MULTIPLIER[winColor];
+        balance += win;
+        updateBalance();
+        messageEl.textContent = `Выпало: ${colorNameRu(winColor)}! Выигрыш x${MULTIPLIER[winColor]} = ${win} монет`;
+        messageEl.style.color = colorCss(winColor);
+        spawnCoins(win);
+      } else {
+        messageEl.textContent = `Выпало: ${colorNameRu(winColor)}. Ставка ${bet} потеряна`;
+        messageEl.style.color = '#ff4444';
+      }
+    }, 5250);
+  });
+
+  updateBalance();
+</script>
 </body>
 </html>
