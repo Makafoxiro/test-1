@@ -1,12 +1,24 @@
+<div align="center">
+
 # test-1
+
+![Статус](https://shields.io)
+![Код](https://shields.io)
+
+![Typing SVG](https://demolab.com)
 
 ## **Зазо г7 носок 8 шолв**
 
 ![Черминал Оплаты](892135007454629376.jpg)
-![Черминал Оплаты](![Черминал Оплаты](931471135453734963.jpg))
+
 # ТЫТЫ Д
-## XRGM67
+
+<details>
+<summary><h2>XRGM67</h2></summary>
 
 > [!IMPORTANT]
-> **Город Носок**КАК ЬВЫ
-> ВАВЫ
+> # **Город Носок**
+
+</details>
+
+</div>
