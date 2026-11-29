@@ -1,0 +1,236 @@
+:root {
+  --bg: #0e0e11;
+  --panel: #18181c;
+  --text: #e8e8ea;
+  --muted: #94a3b8;
+  --border: #2d2d34;
+  --pointer: #f5b041;
+  --red: #a33636;
+  --black: #0f0f13;
+  --green: #356952;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  outline: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.header {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 40;
+}
+
+.coin-icon {
+  font-size: 24px;
+  filter: drop-shadow(0 0 6px rgba(245, 176, 65, 0.4));
+}
+
+#balance {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.game {
+  width: 100%;
+  max-width: 900px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.strip-container {
+  position: relative;
+  width: 700px;
+  height: 160px;
+  overflow: hidden;
+  background: var(--panel);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.strip-track {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+
+.strip-cell {
+  flex: 0 0 auto;
+  width: 130px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  margin-right: 16px;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.strip-cell.red {
+  background: var(--red);
+}
+
+.strip-cell.black {
+  background: var(--black);
+  color: #d1d5db;
+}
+
+.strip-cell.green {
+  background: var(--green);
+}
+
+.strip-pointer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 140%;
+  background: var(--pointer);
+  box-shadow: 0 0 12px rgba(245, 176, 65, 0.5);
+  z-index: 50;
+  pointer-events: none;
+}
+
+.strip-pointer::before,
+.strip-pointer::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 2px;
+  background: var(--pointer);
+  box-shadow: 0 0 8px rgba(245, 176, 65, 0.45);
+}
+
+.strip-pointer::before {
+  top: -4px;
+}
+
+.strip-pointer::after {
+  bottom: -4px;
+}
+
+.controls {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.bet-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  padding: 10px 18px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.bet-group label {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.bet-group input {
+  width: 110px;
+  background: #0e0e11;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.color-picker {
+  display: flex;
+  gap: 10px;
+}
+
+.color-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #16161a;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.color-btn:hover {
+  border-color: #3d3d46;
+  background: #1c1c22;
+}
+
+.color-btn.selected {
+  border-color: var(--pointer);
+  background: #1f1a14;
+  box-shadow: 0 0 0 1px var(--pointer);
+}
+
+#spinBtn {
+  padding: 12px 32px;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  background: var(--pointer);
+  color: #0e0e11;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+#spinBtn:hover:not(:disabled) {
+  opacity: 0.95;
+}
+
+#spinBtn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+#spinBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.result {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 20px;
+  text-align: center;
+}
